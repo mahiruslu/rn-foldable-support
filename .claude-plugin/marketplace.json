@@ -1,0 +1,12 @@
+{
+  "name": "mahiruslu",
+  "owner": { "name": "Mahir Uslu", "url": "https://github.com/mahiruslu" },
+  "description": "Claude Code plugins and skills by Mahir Uslu",
+  "plugins": [
+    {
+      "name": "rn-foldable-support",
+      "source": "./",
+      "description": "Make React Native apps look and work right on foldables, tablets and large screens: audit, fix and test."
+    }
+  ]
+}
