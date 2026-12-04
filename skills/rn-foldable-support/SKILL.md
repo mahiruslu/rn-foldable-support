@@ -70,8 +70,9 @@ Almost every symptom traces back to one of these. Name the cause in your finding
 
 ## Mode: Audit
 
-1. Run `scripts/audit.sh <app-root>` (ripgrep or grep). It prints candidates grouped by root cause;
-   it is a lead generator, not a verdict.
+1. Run the searches in `references/audit-checks.md` from the app root (ripgrep, grep fallback).
+   They list candidates grouped by root cause, including `patch-package` patches; they are a lead
+   generator, not a verdict.
 2. Open each hit and classify it: real problem / harmless (e.g. `Dimensions` read inside a function
    called on every render) / needs device check.
 3. Look beyond the grep: the theme or scaling function, the screen wrapper component, the header, the
@@ -150,13 +151,13 @@ propose the same change upstream.
 ## Mode: Test (optional)
 
 Only run this when the user asks or agrees; it drives a real device or emulator. Recipes are in
-`references/testing.md`; `scripts/android-fold-emulate.sh` switches an ordinary Android device or
-emulator between fold-like sizes and densities and captures a screenshot matrix.
+`references/testing.md`, including `wm size` / `wm density` presets that turn an ordinary Android
+device or emulator into fold-like windows and a screenshot-matrix routine.
 
 Safety rules that matter on a real, logged-in device:
 
 - Before every `adb shell input` tap or swipe, confirm the app is in the foreground
-  (`scripts/android-fold-emulate.sh fg`). Taps landing in another app (a VPN client, settings) are
+  (the `dumpsys activity` command in `references/testing.md`). Taps landing in another app (a VPN client, settings) are
   real actions.
 - Do not tap destructive actions (logout, "forget me", delete) to "see what happens".
 - Always `reset` size and density when done; a forgotten override confuses the user later.

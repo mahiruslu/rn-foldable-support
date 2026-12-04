@@ -26,30 +26,46 @@ and largest display zoom.
 
 ## Android without a foldable
 
-`scripts/android-fold-emulate.sh` overrides size and density on any device or emulator:
-
-```bash
-scripts/android-fold-emulate.sh list            # presets
-scripts/android-fold-emulate.sh fold-outer      # apply one preset
-scripts/android-fold-emulate.sh matrix ./shots  # every preset + screenshot each
-scripts/android-fold-emulate.sh reset           # always finish with this
-```
-
-A size override changes the window like a fold does (no Activity restart with standard RN
+`adb shell wm size` / `wm density` overrides turn any Android phone or emulator into a fold-like
+window. A size override changes the window like a fold does (no Activity restart with standard RN
 `configChanges`), so it exercises the reactive code paths. It does not reproduce hinge postures or
 the cover-screen launcher rules.
+
+Presets (dp, approximate; edit them to match the devices you care about):
+
+| Preset | Width × height (dp) |
+| --- | --- |
+| phone | 412 × 915 |
+| flip-cover | 360 × 380 |
+| fold-outer | 475 × 750 |
+| fold-inner | 705 × 930 |
+| fold-inner-land | 930 × 705 |
+| tablet | 800 × 1280 |
+| tablet-land | 1280 × 800 |
+
+`wm size` takes pixels, so convert with the current density: px = dp × density / 160. When several
+devices are attached, add `-s <serial>` (from `adb devices`) to each `adb` command:
+
+```bash
+adb shell wm density                      # use the Override value if present, else Physical
+adb shell wm size 1234x1628               # e.g. fold-inner at 420 dpi: 705×420/160 = 1234, 930×420/160 = 1628
+adb shell wm density 360                  # emulate a smaller display zoom (more dp)
+adb exec-out screencap -p > fold-inner.png
+adb shell wm size reset && adb shell wm density reset   # always finish with this
+```
+
+For a screenshot matrix, apply each preset in turn, wait ~3 s for the layout to settle, capture,
+and reset at the end. Name files after the preset.
 
 Emulator profiles in Android Studio's Device Manager: *Pixel Fold*, *Pixel 9 Pro Fold*,
 *7.6" Fold-in with outer display*, *8" Fold-out*, *Resizable (Experimental)*. Fold/unfold from the
 emulator toolbar or Extended controls → Virtual sensors (posture); recent emulator builds also accept
 `adb emu fold` / `adb emu unfold`.
 
-Screenshot: `adb exec-out screencap -p > shot.png`.
-
 ## Driving input safely on a real device
 
 ```bash
-scripts/android-fold-emulate.sh fg   # prints the resumed activity
+adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity:|Resumed:" | head -n 1
 ```
 
 Check it before every `adb shell input tap|swipe`: if another app is on top (a VPN client, the
