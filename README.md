@@ -6,7 +6,7 @@
 
 Galaxy Z Fold · Galaxy Z Flip · Galaxy Z TriFold · Pixel Fold · OPPO / Honor / vivo / Xiaomi foldables · Motorola Razr · foldable iPhone · iPad · landscape · display zoom
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 ![React Native](https://img.shields.io/badge/React%20Native-supported-61dafb?logo=react&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-supported-000020?logo=expo&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-lightgrey)
@@ -78,24 +78,17 @@ On older Claude Code versions, add the marketplace first, then install:
 <details>
 <summary>Manual install (personal or per-project skill)</summary>
 
-Clone the repo anywhere, then copy (or symlink) the skill folder:
-
-```bash
-git clone https://github.com/mahiruslu/rn-foldable-support
-cp -R rn-foldable-support/skills/rn-foldable-support ~/.claude/skills/        # personal
-cp -R rn-foldable-support/skills/rn-foldable-support <project>/.claude/skills/ # per project
-```
+Download the repository (**Code → Download ZIP** on GitHub), unpack it, and copy the
+`skills/rn-foldable-support` folder into `.claude/skills/` in your home folder (every project) or in
+a project (shared with your team).
 
 </details>
 
 ### Claude.ai / Claude Desktop
 
-1. Zip the skill folder (the folder must be at the root of the archive):
-   ```bash
-   git clone https://github.com/mahiruslu/rn-foldable-support
-   cd rn-foldable-support/skills && zip -r ../../rn-foldable-support.zip rn-foldable-support
-   ```
-2. **Customize → Skills → + → Create skill → Upload a skill**, and pick the zip.
+1. Download the repository (**Code → Download ZIP**), unpack it, and compress the
+   `skills/rn-foldable-support` folder on its own, so the folder sits at the root of the new zip.
+2. **Customize → Skills → + → Create skill → Upload a skill**, and pick that zip.
    On individual plans, enable code execution under **Settings → Capabilities** first.
 
 ## Use
@@ -132,8 +125,7 @@ them without Claude too:
 rn-foldable-support/
 ├── .claude-plugin/
 │   ├── plugin.json               # plugin manifest
-│   ├── marketplace.json          # lets /plugin install find it
-│   └── icon.png
+│   └── marketplace.json          # lets /plugin install find it
 └── skills/rn-foldable-support/
     ├── SKILL.md                  # mental model, 7 root causes, the three modes, hard-won gotchas
     └── references/

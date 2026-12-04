@@ -83,7 +83,7 @@ screen-root `Pressable` steals gutter scrolls on Android (see SKILL.md).
 
 ```bash
 rg -n --no-heading -g 'AndroidManifest.xml' -e '(screenOrientation|resizeableActivity|configChanges|maxAspectRatio|minAspectRatio)'
-rg -n --no-heading -g '*.gradle' -g '*.gradle.kts' -g 'gradle.properties' -e 'targetSdk(Version)?\s*[=:]?\s*[0-9]+'
+rg -n --no-heading -g '*.gradle' -g '*.gradle.kts' -e 'targetSdk(Version)?\s*[=:]?\s*[0-9]+'
 rg -n --no-heading -g 'Info.plist' -e '(UISupportedInterfaceOrientations|UIRequiresFullScreen)'
 rg -n --no-heading -g 'app.json' -g 'app.config.*' -e '"(orientation|requireFullScreen)"'
 rg -n --no-heading -M 220 -g '!**/Pods/**' -g '*.{ts,tsx,js,jsx}' -e '(lockToPortrait|lockToLandscape|lockAsync|ScreenOrientation\.|react-native-orientation)'
