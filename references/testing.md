@@ -1,0 +1,83 @@
+# Testing on devices and emulators
+
+Testing is optional in this skill: run it when the user asks or agrees, because it drives a real
+device. Phones must look exactly as before, so always include one ordinary phone in the matrix.
+
+## Measure first
+
+In-app (most reliable, includes insets):
+
+```ts
+const { width, height, scale, fontScale } = useWindowDimensions();
+const insets = useSafeAreaInsets();
+console.log('[window]', { width, height, scale, fontScale, insets });
+```
+
+Android shell:
+
+```bash
+adb shell wm size                     # physical px (+ override if set)
+adb shell wm density                  # physical dpi (+ override)
+adb shell dumpsys display | grep -iE "smallest app|largest app"
+```
+
+dp = px × 160 / density. Repeat folded, unfolded portrait, unfolded landscape, and at the smallest
+and largest display zoom.
+
+## Android without a foldable
+
+`scripts/android-fold-emulate.sh` overrides size and density on any device or emulator:
+
+```bash
+scripts/android-fold-emulate.sh list            # presets
+scripts/android-fold-emulate.sh fold-outer      # apply one preset
+scripts/android-fold-emulate.sh matrix ./shots  # every preset + screenshot each
+scripts/android-fold-emulate.sh reset           # always finish with this
+```
+
+A size override changes the window like a fold does (no Activity restart with standard RN
+`configChanges`), so it exercises the reactive code paths. It does not reproduce hinge postures or
+the cover-screen launcher rules.
+
+Emulator profiles in Android Studio's Device Manager: *Pixel Fold*, *Pixel 9 Pro Fold*,
+*7.6" Fold-in with outer display*, *8" Fold-out*, *Resizable (Experimental)*. Fold/unfold from the
+emulator toolbar or Extended controls → Virtual sensors (posture); recent emulator builds also accept
+`adb emu fold` / `adb emu unfold`.
+
+Screenshot: `adb exec-out screencap -p > shot.png`.
+
+## Driving input safely on a real device
+
+```bash
+scripts/android-fold-emulate.sh fg   # prints the resumed activity
+```
+
+Check it before every `adb shell input tap|swipe`: if another app is on top (a VPN client, the
+launcher, a permission dialog), the tap becomes a real action there. Never tap destructive actions
+(logout, delete, "forget this device") while exploring. UI automation (Maestro, Detox) is fine on
+Android emulators and devices; keep the same foreground check in mind.
+
+What to exercise in each state:
+
+- Open the screen, then **fold/unfold or rotate while it is open**: the layout must update without
+  a restart, pagers keep their page, sheets re-centre.
+- Drag slowly in the empty gutters beside the column: the screen must scroll.
+- Open the keyboard in a form, tap outside: it closes; scrolling still works.
+- Open a bottom sheet, toast, dialog, popover: width capped, centred.
+- Short heights (landscape, cover screen): everything reachable by scrolling, footers not covering
+  inputs.
+
+## iOS
+
+- iPad simulators: rotate (⌘←/⌘→) and use Split View / Stage Manager to get arbitrary widths.
+- Foldable-iPhone simulators may expose several displays. Screenshot a specific one with
+  `xcrun simctl io <udid> screenshot --display=<id> out.png` (see `--help` for ids). The status bar
+  can sit on a side, so check left/right insets.
+- Automation tools have struggled with rotated multi-display simulators (taps not reaching the app).
+  If taps don't land, fall back to screenshots plus manual interaction by the user.
+
+## Report
+
+One table: state (device/preset, zoom, font scale) · screens checked · result · notes. Attach or
+list screenshot paths. Say plainly what was not verified (no device, one-shot UI like a first-run
+tooltip that did not appear, vendor SDK screens).
