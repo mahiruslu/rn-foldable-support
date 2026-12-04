@@ -19,12 +19,12 @@ patterns (on macOS, `\b` and `\s` need GNU grep or ripgrep).
 
 ```bash
 rg -n --no-heading -M 220 -g '!**/Pods/**' -g '!**/build/**' -g '!**/dist/**' -g '*.{ts,tsx,js,jsx}' -g '*.patch' -e 'Dimensions\.get\('
-rg -n --no-heading -M 220 -g '!**/Pods/**' -g '!**/build/**' -g '!**/dist/**' -g '*.{ts,tsx,js,jsx}' -e '^(export )?(const|let) \{?[^=]*\b(width|height|SCREEN_WIDTH|SCREEN_HEIGHT|screenWidth|screenHeight|WINDOW_WIDTH|WINDOW_HEIGHT|windowWidth|windowHeight|deviceWidth|deviceHeight)\b[^=]*='
+rg -n --no-heading -M 220 -g '!**/Pods/**' -g '!**/build/**' -g '!**/dist/**' -g '*.{ts,tsx,js,jsx}' -e '^([a-z]+ )?(const|let) \{?[^=]*\b(width|height|SCREEN_WIDTH|SCREEN_HEIGHT|screenWidth|screenHeight|WINDOW_WIDTH|WINDOW_HEIGHT|windowWidth|windowHeight|deviceWidth|deviceHeight)\b[^=]*='
 rg -n --no-heading -M 220 -g '!**/Pods/**' -g '!**/build/**' -g '!**/dist/**' -g '*.{ts,tsx,js,jsx}' -e 'Dimensions\.addEventListener'
 rg -c -g '!**/Pods/**' -g '*.{ts,tsx,js,jsx}' -e 'useWindowDimensions\('
 ```
 
-Module-level `Dimensions.get` and exported size constants are the most important hits. The last
+Module-level `Dimensions.get` and top-level size constants are the most important hits. The last
 command counts files that are already reactive.
 
 ## 2. Scaling and tablet hacks

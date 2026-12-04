@@ -1,6 +1,8 @@
 {
   "name": "mahiruslu",
-  "owner": { "name": "Mahir Uslu", "url": "https://github.com/mahiruslu" },
+  "owner": {
+    "name": "Mahir Uslu"
+  },
   "description": "Claude Code plugins and skills by Mahir Uslu",
   "plugins": [
     {

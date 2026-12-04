@@ -16,7 +16,7 @@ console.log('[window]', { width, height, scale, fontScale, insets });
 Android shell:
 
 ```bash
-adb shell wm size                     # physical px (+ override if set)
+adb shell wm size                     # physical px (+ override, if any)
 adb shell wm density                  # physical dpi (+ override)
 adb shell dumpsys display | grep -iE "smallest app|largest app"
 ```
