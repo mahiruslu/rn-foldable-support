@@ -1,7 +1,7 @@
 {
   "name": "rn-foldable-support",
   "description": "Make React Native apps look and work right on foldables, tablets and large screens (Galaxy Fold/Flip/TriFold, Pixel Fold, foldable iPhone, iPad, landscape, display zoom): audit, fix and test.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": { "name": "Mahir Uslu", "url": "https://github.com/mahiruslu" },
   "license": "MIT",
   "homepage": "https://github.com/mahiruslu/rn-foldable-support",
