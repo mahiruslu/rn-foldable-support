@@ -6,10 +6,11 @@ device check.
 
 How to search:
 
-- Use the code search tool you have (the Grep tool, ripgrep or similar) from the app root, with line
+- Use the code search tool you have from the app root, with line
   numbers, one line per hit, and very long minified lines cut short.
 - Search source files: `*.ts`, `*.tsx`, `*.js`, `*.jsx`.
-- Skip generated and vendored folders: `Pods`, `build`, `dist` and the third-party dependency folder.
+- Skip generated and vendored folders: native build output, `dist`, and folders holding third-party
+  code.
 - Where a section says **+ patches**, also search the project's `patches/` folder (`*.patch`). Patched
   UI-kit scaling hacks hide there and are easy to miss.
 - The patterns are regular expressions. `\b` and `\s` need a regex engine that supports them (the
@@ -67,11 +68,11 @@ SVGs carry bitmaps, which blur on large screens and are heavy.
 ```text
 (pagingEnabled|snapToInterval|snapToOffsets|getItemLayout|scrollToIndex|scrollToOffset)
 (translationX|dx|velocityX).*(width|Width)
-from ['"](@gorhom/bottom-sheet|react-native-toast-message|react-native-modal|react-native-actions-sheet|burnt|sonner-native)['"]
+(BottomSheet|ActionSheet|Toast|Snackbar|Modal|Popover)
 ```
 
 Every pager, carousel and snapping list must re-measure and restore its position on width change.
-Every sheet/toast/modal library in use needs a max width.
+Every sheet, toast and modal component in use, including ones from UI kits, needs a max width.
 
 ## 6. Insets
 
@@ -88,7 +89,7 @@ screen-root `Pressable` steals gutter scrolls on Android (see SKILL.md).
 | Where to look | Pattern |
 | --- | --- |
 | `AndroidManifest.xml` | `(screenOrientation\|resizeableActivity\|configChanges\|maxAspectRatio\|minAspectRatio)` |
-| Gradle build files | `targetSdk(Version)?\s*[=:]?\s*[0-9]+` |
+| Android build scripts | `targetSdk(Version)?\s*[=:]?\s*[0-9]+` |
 | `Info.plist` | `(UISupportedInterfaceOrientations\|UIRequiresFullScreen)` |
 | Expo app config | `"(orientation\|requireFullScreen)"` |
 | Source files | `(lockToPortrait\|lockToLandscape\|lockAsync\|ScreenOrientation\.\|react-native-orientation)` |
