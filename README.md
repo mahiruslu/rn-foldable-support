@@ -10,7 +10,6 @@ Galaxy Z Fold · Galaxy Z Flip · Galaxy Z TriFold · Pixel Fold · OPPO / Honor
 ![React Native](https://img.shields.io/badge/React%20Native-supported-61dafb?logo=react&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-supported-000020?logo=expo&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-lightgrey)
-[![Agent Skill](https://img.shields.io/badge/Claude-Agent%20Skill-d97757)](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview)
 
 </div>
 
@@ -60,37 +59,6 @@ it can audit your app, fix it screen by screen, and verify it, **without changin
 
 Three templates cover every device, so designers draw three layouts, not one per phone.
 
-## Install
-
-### Claude Code (recommended)
-
-```text
-/plugin install rn-foldable-support --marketplace mahiruslu/rn-foldable-support
-```
-
-On older Claude Code versions, add the marketplace first, then install:
-
-```text
-/plugin marketplace add mahiruslu/rn-foldable-support
-/plugin install rn-foldable-support@mahiruslu
-```
-
-<details>
-<summary>Manual install (personal or per-project skill)</summary>
-
-Download the repository (**Code → Download ZIP** on GitHub), unpack it, and copy the
-`skills/rn-foldable-support` folder into `.claude/skills/` in your home folder (every project) or in
-a project (shared with your team).
-
-</details>
-
-### Claude.ai / Claude Desktop
-
-1. Download the repository (**Code → Download ZIP**), unpack it, and compress the
-   `skills/rn-foldable-support` folder on its own, so the folder sits at the root of the new zip.
-2. **Customize → Skills → + → Create skill → Upload a skill**, and pick that zip.
-   On individual plans, enable code execution under **Settings → Capabilities** first.
-
 ## Use
 
 No command needed. Describe the problem in a React Native or Expo project and Claude picks the skill up:
@@ -102,11 +70,11 @@ No command needed. Describe the problem in a React Native or Expo project and Cl
 
 ## Audit and device recipes
 
-Everything the skill runs is plain, copy-pasteable commands in its reference files, so you can use
-them without Claude too:
+The skill's reference files are plain Markdown, so you can use them without Claude too:
 
-- [`audit-checks.md`](skills/rn-foldable-support/references/audit-checks.md): ripgrep searches grouped
-  by root cause. They also scan `patch-package` patches, where UI-kit scaling hacks like to hide.
+- [`audit-checks.md`](skills/rn-foldable-support/references/audit-checks.md): search patterns grouped
+  by root cause. They also cover local patches of third-party libraries, where UI-kit scaling hacks
+  like to hide.
 
   ```text
   src/theme/metrics.ts:3:const { width, height } = Dimensions.get('window');
@@ -114,26 +82,22 @@ them without Claude too:
   src/screens/Onboarding.tsx:68:  width: normalize(390 * (isTablet ? 2 : 1)),
   ```
 
-- [`testing.md`](skills/rn-foldable-support/references/testing.md): `wm size` / `wm density`
-  presets that turn any Android phone or emulator into fold-like windows (outer, inner portrait,
-  inner landscape, Flip cover, tablet), a screenshot-matrix routine, a foreground check before any
-  `adb` tap, and iOS simulator notes.
+- [`testing.md`](skills/rn-foldable-support/references/testing.md): size and density presets that
+  turn any Android phone or emulator into fold-like windows (outer, inner portrait, inner landscape,
+  Flip cover, tablet), a screenshot-matrix routine, a foreground check before any automated tap, and
+  iOS simulator notes.
 
 ## What's inside
 
 ```
-rn-foldable-support/
-├── .claude-plugin/
-│   ├── plugin.json               # plugin manifest
-│   └── marketplace.json          # lets /plugin install find it
-└── skills/rn-foldable-support/
-    ├── SKILL.md                  # mental model, 7 root causes, the three modes, hard-won gotchas
-    └── references/
-        ├── fix-patterns.md       # scaling, content column, screen wrapper, rails, carousels,
-        │                         # overlays, grids, images, native config, UI kits
-        ├── audit-checks.md       # ripgrep searches grouped by root cause
-        ├── device-matrix.md      # size classes and approximate widths per device family
-        └── testing.md            # measuring, emulating, safe device input, iOS notes
+skills/rn-foldable-support/
+├── SKILL.md                  # mental model, 7 root causes, the three modes, hard-won gotchas
+└── references/
+    ├── fix-patterns.md       # scaling, content column, screen wrapper, rails, carousels,
+    │                         # overlays, grids, images, native config, UI kits
+    ├── audit-checks.md       # search patterns grouped by root cause
+    ├── device-matrix.md      # size classes and approximate widths per device family
+    └── testing.md            # measuring, emulating, safe device input, iOS notes
 ```
 
 ## Principles
@@ -143,10 +107,10 @@ rn-foldable-support/
 - **Size classes, not device checks.** No `if (isGalaxyFold)`; widths come from `useWindowDimensions()`.
 - **Measure, don't assume.** Device widths in the docs are approximate; zoom changes them. Measure
   the device you test on.
-- **Your conventions win.** The skill reads your project's rules (CLAUDE.md, lint, style system) and
+- **Your conventions win.** The skill reads your project's rules (contributor docs, lint, style system) and
   expresses the patterns in your idiom: StyleSheet, styled-components, NativeWind, Tamagui, Restyle.
-- **Safe on real devices.** Foreground checks before any `adb` input, no destructive taps, always
-  reset overrides.
+- **Safe on real devices.** Foreground checks before any automated input, no destructive taps, always
+  reset size and density overrides.
 
 ## Contributing
 

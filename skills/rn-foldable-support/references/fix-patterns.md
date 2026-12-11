@@ -7,7 +7,7 @@ folders and conventions to the host project.
 
 1. Constants
 2. Reactive, capped scaling
-3. Content width hooks and `ContentColumn`
+3. Content width helpers and `ContentColumn`
 4. Screen wrapper (column, footer, keyboard-safe root)
 5. Header and horizontal insets
 6. Feed with horizontal rails
@@ -76,7 +76,7 @@ that assert the cap.
 Remove "tablet" thresholds (`width >= 450 ? 0.5 : 1`), and search for their compensations
 (`* 2`, `isTablet ? x * 2 : x`) in the same change.
 
-## 3. Content width hooks and `ContentColumn`
+## 3. Content width helpers and `ContentColumn`
 
 ```ts
 export const useContentWidth = () => {
@@ -197,7 +197,7 @@ useEffect(() => {
 | --- | --- |
 | Bottom sheet | `maxWidth` = `MAX_CONTENT_WIDTH`; centre with `marginHorizontal: (windowWidth - sheetWidth) / 2` (gorhom: `style` / `containerStyle`, or `detached` with horizontal margin) |
 | Toast / snackbar | Same max width; swipe-to-dismiss threshold = `min(windowWidth, maxWidth) × ratio`, exit distance from the toast width |
-| Dialog / modal | Max width (≈ 400–480 is better than 600 for dialogs); size from the hook, not `Dimensions.get` |
+| Dialog / modal | Max width (≈ 400–480 is better than 600 for dialogs); size from `useWindowDimensions`, not `Dimensions.get` |
 | Popover / tooltip | Available-space maths from current window width/height |
 | Story / full-screen viewer | Item width from `useWindowDimensions`; re-scroll on change |
 
@@ -215,8 +215,8 @@ Pass `key={columns}` to `FlatList` when `numColumns` changes (it cannot change o
   and an `aspectRatio` box rather than fixed height.
 - Portrait-only full-screen artwork: either design it to extend (subject centred, plain or gradient
   edges) or ship a wide variant chosen by aspect ratio.
-- SVGs with embedded bitmaps (`<image href="data:image/png;base64,…">`) blur on large screens and are
-  heavy; ask for true vectors. Find them with `rg -l "data:image" --glob "*.svg"`.
+- SVGs with embedded bitmaps (an `<image>` element holding base64 PNG/JPEG data) blur on large
+  screens and are heavy; ask for true vectors. Finding them is covered in `audit-checks.md`.
 - Remote images (CMS/backend): define a safe area (important content in the middle ~60%) and, if
   needed, a second URL for wide layouts.
 - Splash screens that are logo-only need no change.
@@ -239,7 +239,7 @@ iOS `Info.plist`:
 
 - `UISupportedInterfaceOrientations~ipad` with all four orientations, or `UIRequiresFullScreen` if
   you deliberately opt out of multitasking (then Split View widths won't occur).
-- Expo: `orientation` in `app.json` and `ios.requireFullScreen`.
+- Expo: `orientation` and `ios.requireFullScreen` in the app config.
 
 Camera / vendor SDK screens: test landscape explicitly. Native SDK views often assume portrait; if
 the vendor can't support it, record it as a known limitation and escalate.
@@ -250,7 +250,7 @@ UI kits often read `Dimensions.get` at import time. Options, in order of prefere
 
 1. Upstream fix (PR) that takes dimensions from `useWindowDimensions` and adds optional caps
    (`maxWidth`, `MAX_WIDTH`/`MAX_HEIGHT` for scaling) with defaults that keep old behaviour.
-2. Meanwhile `patch-package` the built output (and `.d.ts`), keeping the patch minimal and identical
+2. Meanwhile patch the built output (and `.d.ts`) in the project's patches folder, keeping the patch minimal and identical
    to the PR.
 3. Wrap the component and pass explicit widths if the kit allows it.
 

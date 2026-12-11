@@ -13,20 +13,15 @@ const insets = useSafeAreaInsets();
 console.log('[window]', { width, height, scale, fontScale, insets });
 ```
 
-Android shell:
-
-```bash
-adb shell wm size                     # physical px (+ override, if any)
-adb shell wm density                  # physical dpi (+ override)
-adb shell dumpsys display | grep -iE "smallest app|largest app"
-```
+From the Android debug bridge: read the window manager's physical size (px) and density (dpi),
+including any active override, and the display service's "smallest app" / "largest app" sizes.
 
 dp = px × 160 / density. Repeat folded, unfolded portrait, unfolded landscape, and at the smallest
 and largest display zoom.
 
 ## Android without a foldable
 
-`adb shell wm size` / `wm density` overrides turn any Android phone or emulator into a fold-like
+The window manager's size and density overrides turn any Android phone or emulator into a fold-like
 window. A size override changes the window like a fold does (no Activity restart with standard RN
 `configChanges`), so it exercises the reactive code paths. It does not reproduce hinge postures or
 the cover-screen launcher rules.
@@ -43,35 +38,28 @@ Presets (dp, approximate; edit them to match the devices you care about):
 | tablet | 800 × 1280 |
 | tablet-land | 1280 × 800 |
 
-`wm size` takes pixels, so convert with the current density: px = dp × density / 160. When several
-devices are attached, add `-s <serial>` (from `adb devices`) to each `adb` command:
+The size override takes pixels, so convert with the current density (use the override density if
+one is set, else the physical one): px = dp × density / 160. Example: fold-inner at 420 dpi is
+705 × 420 / 160 = 1234 by 930 × 420 / 160 = 1628, so override the size to 1234×1628. Lowering the
+density override (for example to 360) emulates a smaller display zoom, which means more dp. When
+several devices are attached, target each one by its serial.
 
-```bash
-adb shell wm density                      # use the Override value if present, else Physical
-adb shell wm size 1234x1628               # e.g. fold-inner at 420 dpi: 705×420/160 = 1234, 930×420/160 = 1628
-adb shell wm density 360                  # emulate a smaller display zoom (more dp)
-adb exec-out screencap -p > fold-inner.png
-adb shell wm size reset && adb shell wm density reset   # always finish with this
-```
-
-For a screenshot matrix, apply each preset in turn, wait ~3 s for the layout to settle, capture,
-and reset at the end. Name files after the preset.
+For a screenshot matrix: apply each preset in turn, wait about 3 s for the layout to settle, capture
+a screenshot named after the preset, and at the end **reset both the size and the density
+overrides**. A forgotten override confuses the user later.
 
 Emulator profiles in Android Studio's Device Manager: *Pixel Fold*, *Pixel 9 Pro Fold*,
 *7.6" Fold-in with outer display*, *8" Fold-out*, *Resizable (Experimental)*. Fold/unfold from the
 emulator toolbar or Extended controls → Virtual sensors (posture); recent emulator builds also accept
-`adb emu fold` / `adb emu unfold`.
+fold and unfold console commands.
 
 ## Driving input safely on a real device
 
-```bash
-adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity:|Resumed:" | head -n 1
-```
-
-Check it before every `adb shell input tap|swipe`: if another app is on top (a VPN client, the
-launcher, a permission dialog), the tap becomes a real action there. Never tap destructive actions
-(logout, delete, "forget this device") while exploring. UI automation (Maestro, Detox) is fine on
-Android emulators and devices; keep the same foreground check in mind.
+Before every tap or swipe sent from the computer, read the activity manager's top resumed activity
+and confirm it belongs to the app under test. If another app is on top (a VPN client, the launcher,
+a permission dialog), the tap becomes a real action there. Never tap destructive actions (logout,
+delete, "forget this device") while exploring. UI automation (Maestro, Detox) is fine on Android
+emulators and devices; keep the same foreground check in mind.
 
 What to exercise in each state:
 
@@ -86,9 +74,9 @@ What to exercise in each state:
 ## iOS
 
 - iPad simulators: rotate (⌘←/⌘→) and use Split View / Stage Manager to get arbitrary widths.
-- Foldable-iPhone simulators may expose several displays. Screenshot a specific one with
-  `xcrun simctl io <udid> screenshot --display=<id> out.png` (see `--help` for ids). The status bar
-  can sit on a side, so check left/right insets.
+- Foldable-iPhone simulators may expose several displays. The simulator control tool can screenshot
+  one display at a time; list the display ids from its help output. The status bar can sit on a
+  side, so check left/right insets.
 - Automation tools have struggled with rotated multi-display simulators (taps not reaching the app).
   If taps don't land, fall back to screenshots plus manual interaction by the user.
 

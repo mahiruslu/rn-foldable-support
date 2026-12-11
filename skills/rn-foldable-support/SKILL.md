@@ -7,7 +7,7 @@ description: Make a React Native app look and work right on foldables and large 
 
 A foldable is not one screen. One device can be a narrow phone (outer display), a near-square
 tablet (inner display, portrait), a wide tablet (inner display, landscape) and a tiny cover screen,
-and it switches between them **while the app is running**. Display zoom and font size settings move
+and it switches between them **while the app is running**. Display zoom and font size choices move
 every one of those numbers again. The goal of this skill is that no screen looks broken in any of
 those states, and that the phone experience stays exactly as it is today.
 
@@ -20,8 +20,8 @@ audit → fix → (optional) test.
 | **Fix** | "Fix this screen / module / component on the Fold" | Code changes + verification |
 | **Test** *(optional)* | Only when asked, or when a device/emulator is attached and the user agrees | Screenshot matrix + notes |
 
-Before changing code, read the project's own conventions (CLAUDE.md, lint rules, style system,
-component library) and follow them. The patterns below describe *what* to achieve; express them in
+Before changing code, read the project's own conventions (contributor docs, lint rules, style
+system, component library) and follow them. The patterns below describe *what* to achieve; express them in
 the project's idiom (styled-components, StyleSheet, NativeWind, Tamagui, Restyle, …).
 
 ## The mental model
@@ -70,17 +70,17 @@ Almost every symptom traces back to one of these. Name the cause in your finding
 
 ## Mode: Audit
 
-1. Run the searches in `references/audit-checks.md` from the app root (ripgrep, grep fallback).
-   They list candidates grouped by root cause, including `patch-package` patches; they are a lead
+1. Run the searches in `references/audit-checks.md` from the app root with your code search tool.
+   They list candidates grouped by root cause, including patch files for third-party libraries; they are a lead
    generator, not a verdict.
 2. Open each hit and classify it: real problem / harmless (e.g. `Dimensions` read inside a function
    called on every render) / needs device check.
-3. Look beyond the grep: the theme or scaling function, the screen wrapper component, the header, the
+3. Look beyond the search: the theme or scaling function, the screen wrapper component, the header, the
    UI kit's sheet/toast/dialog/carousel, every `ImageBackground`, every horizontal `FlatList` with
    `pagingEnabled` or `snapToInterval`, every camera/vendor-SDK screen.
 4. Check native config: `AndroidManifest.xml` (`screenOrientation`, `resizeableActivity`,
    `configChanges`, `targetSdkVersion`), `Info.plist` (`UISupportedInterfaceOrientations~ipad`,
-   `UIRequiresFullScreen`), Expo `app.json` (`orientation`, `ios.requireFullScreen`).
+   `UIRequiresFullScreen`), the Expo app config (`orientation`, `ios.requireFullScreen`).
 5. Write the report: a table of finding · file:line · root cause (1–7) · impact (which size class
    breaks) · proposed fix · effort (S/M/L). Group by root cause, most impactful first, and end with a
    short phased plan (phase 1 "nothing broken", phase 2 imagery, phase 3 optional adaptive layouts).
@@ -94,7 +94,7 @@ without it.
 
 **Foundation (once per app)**, details and code in `references/fix-patterns.md`:
 
-1. Reactive window size everywhere (hook/context), and module-level size constants removed.
+1. Reactive window size everywhere (`useWindowDimensions()` or a context fed by it), and module-level size constants removed.
 2. Capped scaling (`SCALE_MAX_WIDTH` ≈ 430–440, `SCALE_MAX_HEIGHT` ≈ 930–960). Verify phones
    (360–430 dp) produce **identical** numbers before and after; that is the regression guard.
 3. Content column: `MAX_CONTENT_WIDTH` (≈ 600) + `useContentWidth()` (inset-aware) +
@@ -127,7 +127,7 @@ without it.
 - *Fixed-height, non-scrolling screens* → make them scroll; short landscape/cover screens will clip.
 
 After each change: lint, typecheck, unit tests. If you touched the scale function, run the
-phone-parity check. If a component library is patched (`patch-package`), keep the patch minimal and
+phone-parity check. If a component library is patched locally, keep the patch minimal and
 propose the same change upstream.
 
 ### Hard-won gotchas
@@ -139,8 +139,8 @@ propose the same change upstream.
   scroll views.
 - **UI-kit config merges that only copy known keys.** A new option (e.g. `maxWidth`) is silently
   dropped unless the library's default config defines it (`maxWidth: Infinity`).
-- **Fast Refresh after adding hooks** can show "Rendered more hooks than during the previous render".
-  Do a full reload before you suspect your code.
+- **Fast Refresh after adding new `use…` calls** can show a "rendered more … than during the previous
+  render" error. Do a full reload before you suspect your code.
 - **`width: '100%'` + `maxWidth` + `alignSelf: 'center'`** is the column; `marginHorizontal: auto`
   is not reliable in RN.
 - **Pagers keep `index × oldWidth` offsets** after a fold: the visible page shifts by a fraction.
@@ -151,16 +151,16 @@ propose the same change upstream.
 ## Mode: Test (optional)
 
 Only run this when the user asks or agrees; it drives a real device or emulator. Recipes are in
-`references/testing.md`, including `wm size` / `wm density` presets that turn an ordinary Android
-device or emulator into fold-like windows and a screenshot-matrix routine.
+`references/testing.md`, including size and density presets that turn an ordinary Android device or
+emulator into fold-like windows and a screenshot-matrix routine.
 
 Safety rules that matter on a real, logged-in device:
 
-- Before every `adb shell input` tap or swipe, confirm the app is in the foreground
-  (the `dumpsys activity` command in `references/testing.md`). Taps landing in another app (a VPN client, settings) are
-  real actions.
+- Before every tap or swipe sent from the computer, confirm the app is in the foreground (see
+  `references/testing.md`). Taps landing in another app (a VPN client, the system app) are real
+  actions.
 - Do not tap destructive actions (logout, "forget me", delete) to "see what happens".
-- Always `reset` size and density when done; a forgotten override confuses the user later.
+- Always reset the size and density overrides when done; a forgotten override confuses the user later.
 
 Matrix to cover (minimum): phone · outer · inner portrait · inner landscape · one zoom extreme · one
 large font scale. Check: column width, gutters scroll, sheets/toasts width, carousels after a live

@@ -42,9 +42,9 @@ These follow Android's window size classes; the same thresholds work on iOS.
 | iPad full screen | 744–1376 | Medium/expanded, both orientations |
 | iPad Split View / Slide Over / Stage Manager | Arbitrary, ~320 upward | Any width can occur, including compact on a tablet; resizing is live |
 
-## Settings that change the numbers
+## Display options that change the numbers
 
-| Setting | Effect |
+| Option | Effect |
 | --- | --- |
 | Samsung "Screen zoom" / Android "Display size" | Changes density, so the same panel reports a different dp width (e.g. 475 → 555 dp). Uncapped linear scaling then undoes the user's choice. |
 | Font size (Android) / Dynamic Type (iOS) | Changes `fontScale`; text-based heights grow, so fixed heights clip |
